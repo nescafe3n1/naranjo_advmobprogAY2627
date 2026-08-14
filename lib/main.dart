@@ -1,152 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) => ThemeModel(),
-      child: const MyApp(),
-    ),
-  );
+// screens
+import 'screens/home_screen.dart';
+import 'screens/settings_screen.dart';
+
+// providers
+import 'providers/theme_provider.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then
+  ((
+    _,
+  ) async {
+    try {
+      await dotenv.load(fileName: 'assets/.env');
+    } catch (e) {
+      debugPrint('Warning: assets/.env not found — continuing with defaults. $e');
+    }
+    runApp(const NaranjoAdvMobProg());
+  });
 }
 
-//=============== App State ===============//
-
-class ThemeModel with ChangeNotifier {
-  bool _isDark = false;
-
-  bool get isDark => _isDark;
-
-  void toggleTheme() {
-    _isDark = !_isDark;
-    notifyListeners();
-  }
-}
-
-//=============== MyApp ===============//
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class NaranjoAdvMobProg extends StatelessWidget {
+  const NaranjoAdvMobProg({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final themeModel = Provider.of<ThemeModel>(context);
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: themeModel.isDark
-          ? ThemeData.dark()
-          : ThemeData.light(),
-      home: const EphemeralStateScreen(),
-    );
-  }
-}
-
-//=============== Screen 1 ===============//
-// Ephemeral State Example
-
-class EphemeralStateScreen extends StatefulWidget {
-  const EphemeralStateScreen({super.key});
-
-  @override
-  State<EphemeralStateScreen> createState() =>
-      _EphemeralStateScreenState();
-}
-
-class _EphemeralStateScreenState
-    extends State<EphemeralStateScreen> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Ephemeral State"),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              "You have pushed the button this many times:",
-            ),
-            Text(
-              "$_counter",
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 30),
-
-            ElevatedButton(
-              child: const Text("Go to App State Screen"),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        const AppStateScreen(),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        child: const Icon(Icons.add),
-      ),
-    );
-  }
-}
-
-//=============== Screen 2 ===============//
-// App State Example
-
-class AppStateScreen extends StatelessWidget {
-  const AppStateScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final themeModel = Provider.of<ThemeModel>(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("App State"),
-        actions: [
-          Switch(
-            value: themeModel.isDark,
-            onChanged: (value) {
-              themeModel.toggleTheme();
+    return ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: ScreenUtilInit(
+        designSize: const Size(412, 715),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (build, child) {
+          final themeModel = build.watch<ThemeProvider>();
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: themeModel.lightTheme,
+            darkTheme: themeModel.darkTheme,
+            themeMode: themeModel.isDark ? ThemeMode.dark :
+ThemeMode.light,
+            title: 'E-Commerce App',
+            initialRoute: '/home',
+            routes: {
+              '/home': (context) => const HomeScreen(),
+              '/settings': (context) => const SettingsScreen(),
             },
-          ),
-        ],
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const SizedBox(height: 20),
-
-            const Text(
-              "Use the switch in the AppBar to change the theme.",
-            ),
-
-            const SizedBox(height: 30),
-
-            ElevatedButton(
-              child: const Text("Go to Ephemeral State Screen"),
-              onPressed: () {
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
