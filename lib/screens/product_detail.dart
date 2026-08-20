@@ -2,12 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../models/product.dart';
+import '../services/cart_service.dart';
 import '../widgets/custom_text.dart';
 
-class ProductDetail extends StatelessWidget {
+class ProductDetail extends StatefulWidget {
   final Product product;
 
   const ProductDetail({super.key, required this.product});
+
+  @override
+  State<ProductDetail> createState() => _ProductDetailState();
+}
+
+class _ProductDetailState extends State<ProductDetail> {
+  bool _isAdding = false;
+
+  Product get product => widget.product;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +55,41 @@ class ProductDetail extends StatelessWidget {
             CustomText(text: 'Category: ${product.category}', fontSize: 12.sp),
             SizedBox(height: 8.h),
             CustomText(text: 'Stock: ${product.stock}', fontSize: 12.sp),
+            SizedBox(height: 20.h),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _isAdding ? null : _addToCart,
+                icon: const Icon(Icons.add_shopping_cart),
+                label: Text(_isAdding ? 'Adding...' : 'Add to cart'),
+              ),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  // Enhancement 3: Pass the product id and quantity to DummyJSON's add-cart endpoint.
+  Future<void> _addToCart() async {
+    setState(() => _isAdding = true);
+    try {
+      await CartService().addProductToCart(
+        userId: 1,
+        productId: product.id,
+        quantity: 1,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('${product.title} added to cart')));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to add product: $error')));
+    } finally {
+      if (mounted) setState(() => _isAdding = false);
+    }
   }
 }

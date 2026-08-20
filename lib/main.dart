@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 // screens
 import 'screens/home_screen.dart';
+import 'screens/cart_screen.dart';
 import 'screens/settings_screen.dart';
 
 // providers
@@ -14,14 +15,15 @@ import 'providers/theme_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then
-  ((
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]).then((
     _,
   ) async {
     try {
       await dotenv.load(fileName: 'assets/.env');
     } catch (e) {
-      debugPrint('Warning: assets/.env not found — continuing with defaults. $e');
+      debugPrint(
+        'Warning: assets/.env not found — continuing with defaults. $e',
+      );
     }
     runApp(const NaranjoAdvMobProg());
   });
@@ -44,12 +46,12 @@ class NaranjoAdvMobProg extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: themeModel.lightTheme,
             darkTheme: themeModel.darkTheme,
-            themeMode: themeModel.isDark ? ThemeMode.dark :
-ThemeMode.light,
+            themeMode: themeModel.isDark ? ThemeMode.dark : ThemeMode.light,
             title: 'E-Commerce App',
             initialRoute: '/home',
             routes: {
               '/home': (context) => const HomeScreen(),
+              '/cart': (context) => const CartScreen(),
               '/settings': (context) => const SettingsScreen(),
             },
           );
