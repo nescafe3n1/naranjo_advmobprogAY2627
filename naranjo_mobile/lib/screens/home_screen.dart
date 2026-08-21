@@ -3,7 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'product_screen.dart';
 import 'cart_screen.dart';
+import 'profile_screen.dart';
 
+import '../models/user.dart';
+import '../services/user_service.dart';
 import '../widgets/custom_text.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -17,6 +20,24 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final PageController _pageController = PageController();
+  final UserService _userService = UserService();
+  User? _user;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUser();
+  }
+
+  // Enhancement 3: Load saved user data from UserService
+  Future<void> _loadUser() async {
+    try {
+      final user = await _userService.getUser();
+      setState(() {
+        _user = user;
+      });
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,21 +47,24 @@ class _HomeScreenState extends State<HomeScreen> {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           elevation: 2,
+          backgroundColor: const Color(0xFF2E3882),
+          foregroundColor: Colors.white,
           title: (_selectedIndex == 0)
               ? Image.asset('assets/images/nubdexchange_logo.png', scale: 11.sp)
               : CustomText(
-                    text: (_selectedIndex == 1)
+                  text: (_selectedIndex == 1)
                       ? 'Cart'
                       : (_selectedIndex == 2)
-                      ? 'Profile'
-                      : 'Home',
+                          ? (_user?.firstName.isNotEmpty == true
+                              ? _user!.firstName
+                              : (widget.username.isNotEmpty ? widget.username : 'Profile'))
+                          : 'Home',
                   fontSize: 20.sp,
-                  // color: FB_LIGHT_PRIMARY,
                   fontWeight: FontWeight.w600,
                 ),
           actions: [
             IconButton(
-              icon: Icon(Icons.settings, size: 24.sp),
+              icon: Icon(Icons.settings, size: 24.sp, color: Colors.white),
               onPressed: () => Navigator.pushNamed(context, '/settings'),
             ),
           ],
@@ -48,10 +72,14 @@ class _HomeScreenState extends State<HomeScreen> {
         body: PageView(
           physics: const NeverScrollableScrollPhysics(),
           controller: _pageController,
-          children: const <Widget>[
-            ProductScreen(),
-            CartScreen(),
-            Center(child: Text('Profile')),
+          // Enhancement 3: Render cart by userId and render data on profile_screen
+          children: <Widget>[
+            const ProductScreen(),
+            CartScreen(
+              key: ValueKey('cart_${_user?.id}_$_selectedIndex'),
+              userId: _user?.id ?? 1,
+            ),
+            ProfileScreen(user: _user),
           ],
           onPageChanged: (page) {
             setState(() {
@@ -64,17 +92,19 @@ class _HomeScreenState extends State<HomeScreen> {
             ? null
             : FloatingActionButton(
                 tooltip: 'Open chat',
+                backgroundColor: const Color(0xFFF1B738),
+                foregroundColor: Colors.black,
                 onPressed: () {},
                 child: const Icon(Icons.chat),
               ),
         bottomNavigationBar: BottomNavigationBar(
-          showSelectedLabels: false, //selected item
-          showUnselectedLabels: false, //unselected item
+          showSelectedLabels: false,
+          showUnselectedLabels: false,
           onTap: _onTappedBar,
           items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.shop_2), label: 'Shop'),
+            BottomNavigationBarItem(icon: Icon(Icons.shopping_bag_outlined), label: 'Shop'),
             BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart),
+              icon: Icon(Icons.shopping_cart_outlined),
               label: 'Cart',
             ),
             BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),

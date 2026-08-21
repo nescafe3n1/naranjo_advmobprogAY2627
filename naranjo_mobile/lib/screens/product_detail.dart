@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../models/product.dart';
 import '../services/cart_service.dart';
+import '../services/user_service.dart';
 import '../widgets/custom_text.dart';
 
 class ProductDetail extends StatefulWidget {
@@ -34,7 +35,8 @@ class _ProductDetailState extends State<ProductDetail> {
                 product.thumbnail,
                 fit: BoxFit.cover,
                 width: double.infinity,
-                errorBuilder: (_, _, _) => Icon(Icons.image, size: 48.sp),
+                errorBuilder: (context, error, stackTrace) =>
+                    Icon(Icons.image, size: 48.sp),
               ),
             ),
             SizedBox(height: 12.h),
@@ -70,14 +72,17 @@ class _ProductDetailState extends State<ProductDetail> {
     );
   }
 
-  // Enhancement 3: Pass the product id and quantity to DummyJSON's add-cart endpoint.
+  // Enhancement 3: Pass the product id and quantity to DummyJSON's add-cart endpoint with logged in user.
   Future<void> _addToCart() async {
     setState(() => _isAdding = true);
     try {
+      final user = await UserService().getUser();
+      final userId = user.id > 0 ? user.id : 1;
       await CartService().addProductToCart(
-        userId: 1,
+        userId: userId,
         productId: product.id,
         quantity: 1,
+        product: product,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(

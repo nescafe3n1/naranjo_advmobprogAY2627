@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../models/cart.dart';
 import '../services/cart_service.dart';
 import '../services/product_service.dart';
-import '../widgets/custom_text.dart';
 import 'product_detail.dart';
 
 class CartScreen extends StatefulWidget {
@@ -23,27 +22,61 @@ class _CartScreenState extends State<CartScreen> {
   @override
   void initState() {
     super.initState();
+    _loadCart();
+  }
+
+  @override
+  void didUpdateWidget(covariant CartScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _loadCart();
+  }
+
+  void _loadCart() {
     _cartFuture = CartService().getCartByUserId(widget.userId);
+  }
+
+  Future<void> _refreshCart() async {
+    setState(() {
+      _loadCart();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF3F1F0),
-      body: FutureBuilder<Cart>(
-        future: _cartFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          }
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
-          final cart = snapshot.data;
-          if (cart == null || cart.products.isEmpty) {
-            return const Center(child: Text('Your cart is empty.'));
-          }
+    return Scaffold(
+      body: RefreshIndicator(
+        onRefresh: _refreshCart,
+        child: FutureBuilder<Cart>(
+          future: _cartFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    Center(child: Text('Error: ${snapshot.error}')),
+                  ],
+                ),
+              );
+            }
+
+            final cart = snapshot.data;
+            if (cart == null || cart.products.isEmpty) {
+              return Center(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: const [
+                    Center(child: Text('Your cart is empty.')),
+                  ],
+                ),
+              );
+            }
 
           final quantities = {
             for (final product in cart.products)
@@ -82,7 +115,7 @@ class _CartScreenState extends State<CartScreen> {
                               margin: EdgeInsets.only(bottom: 10.h),
                               padding: EdgeInsets.all(8.r),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF7F3F2),
+                                color: isDark ? Colors.grey.shade900 : const Color(0xFFF7F3F2),
                                 borderRadius: BorderRadius.circular(18.r),
                               ),
                               child: Row(
@@ -91,7 +124,7 @@ class _CartScreenState extends State<CartScreen> {
                                     width: 72.w,
                                     height: 72.h,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFEFECEB),
+                                      color: isDark ? Colors.grey.shade800 : const Color(0xFFEFECEB),
                                       borderRadius: BorderRadius.circular(16.r),
                                     ),
                                     child: ClipRRect(
@@ -99,7 +132,7 @@ class _CartScreenState extends State<CartScreen> {
                                       child: Image.network(
                                         cartProduct.thumbnail,
                                         fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) =>
+                                        errorBuilder: (context, error, stackTrace) =>
                                             const Icon(Icons.image),
                                       ),
                                     ),
@@ -117,7 +150,6 @@ class _CartScreenState extends State<CartScreen> {
                                           style: TextStyle(
                                             fontSize: 14.sp,
                                             fontWeight: FontWeight.w600,
-                                            color: Colors.black87,
                                           ),
                                         ),
                                         SizedBox(height: 6.h),
@@ -126,7 +158,6 @@ class _CartScreenState extends State<CartScreen> {
                                           style: TextStyle(
                                             fontSize: 15.sp,
                                             fontWeight: FontWeight.bold,
-                                            color: Colors.black87,
                                           ),
                                         ),
                                         SizedBox(height: 4.h),
@@ -134,7 +165,7 @@ class _CartScreenState extends State<CartScreen> {
                                           '${(cartProduct.discountPercentage).toStringAsFixed(0)}% off',
                                           style: TextStyle(
                                             fontSize: 11.sp,
-                                            color: Colors.grey.shade600,
+                                            color: Colors.grey.shade500,
                                           ),
                                         ),
                                       ],
@@ -160,7 +191,6 @@ class _CartScreenState extends State<CartScreen> {
                                           style: TextStyle(
                                             fontSize: 14.sp,
                                             fontWeight: FontWeight.w600,
-                                            color: Colors.black87,
                                           ),
                                         ),
                                       ),
@@ -175,6 +205,16 @@ class _CartScreenState extends State<CartScreen> {
                                             : null,
                                       ),
                                     ],
+                                  ),
+                                  SizedBox(width: 4.w),
+                                  IconButton(
+                                    icon: Icon(
+                                      Icons.delete_outline,
+                                      color: const Color(0xFFFF574D),
+                                      size: 22.sp,
+                                    ),
+                                    tooltip: 'Remove from cart',
+                                    onPressed: () => _removeProduct(cartProduct),
                                   ),
                                 ],
                               ),
@@ -197,7 +237,7 @@ class _CartScreenState extends State<CartScreen> {
                               'Subtotal:',
                               style: TextStyle(
                                 fontSize: 14.sp,
-                                color: Colors.grey.shade700,
+                                color: Colors.grey.shade500,
                               ),
                             ),
                             Text(
@@ -205,7 +245,6 @@ class _CartScreenState extends State<CartScreen> {
                               style: TextStyle(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.black87,
                               ),
                             ),
                           ],
@@ -219,7 +258,6 @@ class _CartScreenState extends State<CartScreen> {
                               style: TextStyle(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.black87,
                               ),
                             ),
                             Text(
@@ -227,7 +265,6 @@ class _CartScreenState extends State<CartScreen> {
                               style: TextStyle(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.black87,
                               ),
                             ),
                           ],
@@ -263,6 +300,7 @@ class _CartScreenState extends State<CartScreen> {
           );
         },
       ),
+      ),
     );
   }
 
@@ -286,6 +324,22 @@ class _CartScreenState extends State<CartScreen> {
 
   void _changeQuantity(int productId, int quantity) {
     setState(() => _quantityOverrides[productId] = quantity);
+  }
+
+  Future<void> _removeProduct(CartProduct cartProduct) async {
+    await CartService().removeProductFromCart(
+      userId: widget.userId,
+      productId: cartProduct.id,
+    );
+    _quantityOverrides.remove(cartProduct.id);
+    if (!mounted) return;
+    _refreshCart();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${cartProduct.title} removed from cart'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   Future<void> _openProduct(CartProduct cartProduct) async {
