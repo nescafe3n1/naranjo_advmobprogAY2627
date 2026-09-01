@@ -50,6 +50,7 @@ ThemeMode.light,
             initialRoute: '/home',
             routes: {
               '/home': (context) => const HomeScreen(),
+              // Enhancement 3: Add settings page route
               '/settings': (context) => const SettingsScreen(),
             },
           );

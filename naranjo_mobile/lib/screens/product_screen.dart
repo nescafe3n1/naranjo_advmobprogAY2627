@@ -20,6 +20,8 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen> {
   late final Future<List<Product>> _productsFuture;
+
+  // Enhancement 1: Controller and query state for product/article search
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
 
@@ -37,7 +39,7 @@ class _ProductScreenState extends State<ProductScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Search bar
+            // Enhancement 1: Add search bar above the article list
             Container(
               width: ScreenUtil().screenWidth,
               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
@@ -78,6 +80,8 @@ class _ProductScreenState extends State<ProductScreen> {
                 }
 
                 final products = snapshot.data ?? [];
+
+                // Enhancement 1: Filter the list based on search query
                 final filtered = _query.isEmpty
                     ? products
                     : products.where((p) {
@@ -106,6 +110,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   itemBuilder: (context, index) {
                     final product = filtered[index];
                     return GestureDetector(
+                      // Enhancement 2: Add details page when clicked the card
                       onTap: () {
                         Navigator.push(
                           context,
@@ -128,7 +133,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                 product.thumbnail,
                                 fit: BoxFit.cover,
                                 width: double.infinity,
-                                errorBuilder: (_, __, ___) =>
+                                errorBuilder: (_, _, _) =>
                                     Icon(Icons.image, size: 24.sp),
                               ),
                             ),

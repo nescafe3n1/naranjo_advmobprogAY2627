@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../models/product.dart';
 import '../widgets/custom_text.dart';
 
+// Enhancement 2: Add details page when clicked the card
 class ProductDetail extends StatelessWidget {
   final Product product;
 

@@ -38,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontWeight: FontWeight.w600,
                 ),
           actions: [
+            // Enhancement 3: Settings button to navigate to Settings page
             IconButton(
               icon: Icon(Icons.settings, size: 24.sp),
               onPressed: () => Navigator.pushNamed(context, '/settings'),
