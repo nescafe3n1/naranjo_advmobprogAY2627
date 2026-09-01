@@ -4,9 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../models/cart.dart';
 import '../services/cart_service.dart';
 import '../services/product_service.dart';
-import '../widgets/custom_text.dart';
 import 'product_detail.dart';
 
+// Enhancement 1: Make a cart_screen in order to render the new API endpoint.
+// The items on the cart_screen are clickable and navigate to the detail_screen (ProductDetail).
 class CartScreen extends StatefulWidget {
   final int userId;
 
@@ -76,6 +77,7 @@ class _CartScreenState extends State<CartScreen> {
                         ...cart.products.map((cartProduct) {
                           final quantity = quantities[cartProduct.id]!;
                           return InkWell(
+                            // Enhancement 1: Item click navigation to detail_screen
                             onTap: () => _openProduct(cartProduct),
                             borderRadius: BorderRadius.circular(18.r),
                             child: Container(
@@ -99,7 +101,7 @@ class _CartScreenState extends State<CartScreen> {
                                       child: Image.network(
                                         cartProduct.thumbnail,
                                         fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) =>
+                                        errorBuilder: (_, _, _) =>
                                             const Icon(Icons.image),
                                       ),
                                     ),
@@ -288,6 +290,7 @@ class _CartScreenState extends State<CartScreen> {
     setState(() => _quantityOverrides[productId] = quantity);
   }
 
+  // Enhancement 1: Opens detail_screen (ProductDetail) with product data
   Future<void> _openProduct(CartProduct cartProduct) async {
     try {
       final product = await ProductService().getProductById(cartProduct.id);

@@ -50,6 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
           controller: _pageController,
           children: const <Widget>[
             ProductScreen(),
+            // Enhancement 1: Render cart screen in the main layout
             CartScreen(),
             Center(child: Text('Profile')),
           ],

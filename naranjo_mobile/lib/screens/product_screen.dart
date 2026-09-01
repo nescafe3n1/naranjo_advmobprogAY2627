@@ -128,7 +128,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                 product.thumbnail,
                                 fit: BoxFit.cover,
                                 width: double.infinity,
-                                errorBuilder: (_, __, ___) =>
+                                errorBuilder: (_, _, _) =>
                                     Icon(Icons.image, size: 24.sp),
                               ),
                             ),
