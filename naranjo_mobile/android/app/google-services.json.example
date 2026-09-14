@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "478712606542",
+    "project_id": "advmobprog-firebase-d2787",
+    "storage_bucket": "advmobprog-firebase-d2787.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:478712606542:android:9eeb476627050bd763b81f",
+        "android_client_info": {
+          "package_name": "com.example.naranjo_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "YOUR_ANDROID_API_KEY_HERE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -46,10 +46,34 @@ class _ProductDetailState extends State<ProductDetail> {
               fontWeight: FontWeight.bold,
             ),
             SizedBox(height: 8.h),
-            CustomText(
-              text: '\$${product.price.toStringAsFixed(2)}',
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w600,
+            Row(
+              children: [
+                CustomText(
+                  text: '\$${product.price.toStringAsFixed(2)}',
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+                const Spacer(),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1B738).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.star, color: const Color(0xFFF1B738), size: 16.sp),
+                      SizedBox(width: 4.w),
+                      CustomText(
+                        text: product.rating.toStringAsFixed(1),
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: 12.h),
             CustomText(text: product.description, fontSize: 14.sp),
@@ -57,6 +81,11 @@ class _ProductDetailState extends State<ProductDetail> {
             CustomText(text: 'Category: ${product.category}', fontSize: 12.sp),
             SizedBox(height: 8.h),
             CustomText(text: 'Stock: ${product.stock}', fontSize: 12.sp),
+            SizedBox(height: 8.h),
+            CustomText(
+              text: 'Rating: ${product.rating.toStringAsFixed(1)} / 5.0${product.reviews.isNotEmpty ? ' (${product.reviews.length} reviews)' : ''}',
+              fontSize: 12.sp,
+            ),
             SizedBox(height: 20.h),
             SizedBox(
               width: double.infinity,

@@ -79,7 +79,10 @@ class _HomeScreenState extends State<HomeScreen> {
               key: ValueKey('cart_${_user?.id}_$_selectedIndex'),
               userId: _user?.id ?? 1,
             ),
-            ProfileScreen(user: _user),
+            ProfileScreen(
+              key: ValueKey('profile_$_selectedIndex'),
+              user: _user,
+            ),
           ],
           onPageChanged: (page) {
             setState(() {
