@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'product_screen.dart';
 import 'cart_screen.dart';
 import 'profile_screen.dart';
+import 'chat_screen.dart';
 
 import '../models/user.dart';
 import '../services/user_service.dart';
@@ -90,14 +91,19 @@ class _HomeScreenState extends State<HomeScreen> {
             });
           },
         ),
-        // Enhancement 2: Keep Chat as a FAB and hide it while viewing the cart.
+        // Enhancement: FloatingActionButton redirecting to the Chat List UI
         floatingActionButton: _selectedIndex == 1
             ? null
             : FloatingActionButton(
                 tooltip: 'Open chat',
                 backgroundColor: const Color(0xFFF1B738),
                 foregroundColor: Colors.black,
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const ChatScreen()),
+                  );
+                },
                 child: const Icon(Icons.chat),
               ),
         bottomNavigationBar: BottomNavigationBar(

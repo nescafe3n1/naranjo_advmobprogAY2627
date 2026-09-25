@@ -13,6 +13,7 @@ import 'screens/settings_screen.dart';
 import 'screens/signin_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/chat_screen.dart';
 
 // providers
 import 'providers/theme_provider.dart';
@@ -67,6 +68,7 @@ class NaranjoAdvMobProg extends StatelessWidget {
               '/home': (context) => const HomeScreen(),
               '/cart': (context) => const CartScreen(),
               '/settings': (context) => const SettingsScreen(),
+              '/chat': (context) => const ChatScreen(),
             },
           );
         },

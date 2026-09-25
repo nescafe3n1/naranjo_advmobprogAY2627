@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants.dart';
 import '../models/user.dart' as model;
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 ValueNotifier<UserService> userService = ValueNotifier(UserService());
@@ -64,7 +65,7 @@ class UserService {
     }
   }
 
-  /// **Enhancement 2: Save Firebase User Data to SharedPreferences**
+  /// **Enhancement 2: Save Firebase User Data to SharedPreferences & Cloud Firestore**
   Future<void> saveFirebaseUserData({
     required User user,
     String? fName,
@@ -75,21 +76,38 @@ class UserService {
   }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('loginType', 'firebase');
+    await prefs.setString('uid', user.uid);
     await prefs.setString('email', user.email ?? '');
     await prefs.setString('token', user.uid);
     await prefs.setString('accessToken', user.uid);
-    if (username != null && username.isNotEmpty) {
-      await prefs.setString('username', username);
-    } else if (user.displayName != null && user.displayName!.isNotEmpty) {
-      await prefs.setString('username', user.displayName!);
-    } else if (user.email != null) {
-      await prefs.setString('username', user.email!.split('@').first);
-    }
+    
+    final computedUsername = (username != null && username.isNotEmpty)
+        ? username
+        : (user.displayName != null && user.displayName!.isNotEmpty)
+            ? user.displayName!
+            : (user.email != null ? user.email!.split('@').first : '');
+    await prefs.setString('username', computedUsername);
     if (fName != null) await prefs.setString('firstName', fName);
     if (lName != null) await prefs.setString('lastName', lName);
     if (age != null) await prefs.setInt('age', age);
     if (contactNo != null) await prefs.setString('contactNo', contactNo);
     if (user.photoURL != null) await prefs.setString('image', user.photoURL!);
+
+    // Also persist user document in Cloud Firestore Users collection
+    try {
+      await FirebaseFirestore.instance.collection('Users').doc(user.uid).set({
+        'uid': user.uid,
+        'email': user.email ?? '',
+        'firstName': fName ?? (user.displayName?.split(' ').first ?? ''),
+        'lastName': lName ?? (user.displayName != null && user.displayName!.contains(' ') ? user.displayName!.split(' ').sublist(1).join(' ') : ''),
+        'username': computedUsername,
+        'age': age ?? 0,
+        'contactNo': contactNo ?? '',
+        'image': user.photoURL ?? '',
+      }, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('Firestore Users sync note: $e');
+    }
   }
 
   /// **Enhancement 3: Get current LoginType ('dummyjson' or 'firebase')**
@@ -103,8 +121,10 @@ class UserService {
     final prefs = await SharedPreferences.getInstance();
     final loginType = prefs.getString('loginType') ?? (firebaseAuth.currentUser != null ? 'firebase' : 'dummyjson');
     final firebaseUser = firebaseAuth.currentUser;
+    final uid = prefs.getString('uid') ?? prefs.getString('token') ?? (firebaseUser?.uid ?? '');
 
     return {
+      'uid': uid,
       'id': prefs.getInt('id') ?? 0,
       'username': prefs.getString('username') ?? (firebaseUser?.displayName ?? ''),
       'email': prefs.getString('email') ?? (firebaseUser?.email ?? ''),
@@ -114,7 +134,7 @@ class UserService {
       'image': prefs.getString('image') ?? (firebaseUser?.photoURL ?? ''),
       'accessToken': prefs.getString('accessToken') ?? '',
       'refreshToken': prefs.getString('refreshToken') ?? '',
-      'token': prefs.getString('token') ?? prefs.getString('accessToken') ?? (firebaseUser?.uid ?? ''),
+      'token': prefs.getString('token') ?? prefs.getString('accessToken') ?? uid,
       'age': prefs.getInt('age') ?? 0,
       'contactNo': prefs.getString('contactNo') ?? (firebaseUser?.phoneNumber ?? ''),
       'loginType': loginType,
